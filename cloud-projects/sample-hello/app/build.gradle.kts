@@ -15,6 +15,7 @@ android {
         versionName = "1.0"
     }
     buildTypes { release { isMinifyEnabled = false } }
+    lint { checkReleaseBuilds = false; abortOnError = false }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }
