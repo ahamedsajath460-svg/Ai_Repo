@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Web App</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --text:#111827; --muted:#6b7280; --brand:#2563eb; --line:#e5e7eb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1118; --card:#171b25; --text:#eef1f7; --muted:#9aa3b5; --brand:#6ea0ff; --line:#262c3a; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width:560px; margin:0 auto; padding:28px 20px 48px; }
+  h1 { font-size:30px; margin:8px 0 4px; letter-spacing:-.5px; }
+  p { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; margin-bottom:14px; }
+  .count { font-size:56px; font-weight:800; text-align:center; margin:4px 0 14px; }
+  button { width:100%; height:52px; border:0; border-radius:16px; background:var(--brand); color:#fff; font:600 16px system-ui; }
+  button.ghost { background:transparent; color:var(--brand); border:1px solid var(--line); margin-top:10px; }
+  button:active { transform:scale(.98); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Web App</h1>
+  <p>Edit <b>assets/index.html</b> to build your own app.</p>
+  <div class="card">
+    <div class="count" id="n">0</div>
+    <button id="add">Tap me</button>
+    <button class="ghost" id="reset">Reset</button>
+  </div>
+</main>
+<script>
+  var n = +(localStorage.getItem('n') || 0), el = document.getElementById('n');
+  function show() { el.textContent = n; localStorage.setItem('n', n); }
+  document.getElementById('add').onclick = function () { n++; show(); };
+  document.getElementById('reset').onclick = function () { n = 0; show(); };
+  show();
+</script>
+</body>
+</html>
