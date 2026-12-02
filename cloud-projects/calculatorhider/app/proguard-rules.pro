@@ -1,0 +1,1 @@
+-keepclassmembers class com.calchider.app.Bridge { @android.webkit.JavascriptInterface <methods>; }
