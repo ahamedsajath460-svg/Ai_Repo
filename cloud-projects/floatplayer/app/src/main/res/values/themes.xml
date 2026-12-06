@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.FloatPlayer" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/fp_red</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="android:windowBackground">@color/fp_black</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
