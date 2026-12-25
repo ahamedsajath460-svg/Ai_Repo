@@ -1,4 +1,5 @@
 <resources>
     <color name="brand">#6750A4</color>
     <color name="icon_bg">#6750A4</color>
+<color name="ic_launcher_background">#FF000000</color>
 </resources>
