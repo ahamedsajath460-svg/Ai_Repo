@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#181111">
+<title>Calculator</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0..1,0">
+<style>
+:root{--bg:#fff8f7;--card:#fff;--field:#fff;--line:#e8c9c7;--text:#231919;--muted:#75615f;--red:#c00020;--soft:#ffdad8;--on:#7a0014}
+body.dark{--bg:#181111;--card:#251b1b;--field:#1f1616;--line:#534342;--text:#f5dedc;--muted:#bfa9a7;--red:#e0283f;--soft:#4a1d22;--on:#ffdad8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Roboto,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.material-symbols-rounded{font-size:20px;vertical-align:middle}
+.fill{font-variation-settings:'FILL' 1}
+header{position:sticky;top:0;z-index:2;background:linear-gradient(135deg,var(--red),#8e0018);color:#fff;padding:16px;display:flex;align-items:center;gap:10px;border-radius:0 0 24px 24px;box-shadow:0 4px 14px #0003}
+header h1{font-size:20px;flex:1}
+header button{background:#fff2;color:#fff;padding:8px}
+main{max-width:640px;margin:auto;padding:16px 16px 110px}
+h2{font-size:15px;margin:18px 4px 10px}
+.card{background:var(--card);border-radius:22px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px #0002}
+.tap{cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid .card{margin:0}
+.grid b{display:block;font-size:26px;margin-top:6px}
+.grid .material-symbols-rounded,.menu .material-symbols-rounded{color:var(--red);font-size:24px}
+.item{display:flex;gap:12px;align-items:center}
+.thumb{width:58px;height:58px;border-radius:14px;object-fit:cover;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none;color:var(--on)}
+.info{flex:1;min-width:0}
+.info b,.info small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+small,.muted{color:var(--muted);font-size:13px}
+.cover{display:block;max-width:100%;max-height:320px;margin-left:auto;margin-right:auto;object-fit:contain;border-radius:16px;margin-bottom:12px}
+.tile{height:180px;border-radius:16px;margin-bottom:12px;background:var(--soft);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.tile .material-symbols-rounded{font-size:64px}
+#viewer{position:fixed;inset:0;z-index:5;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px}
+#viewer img{width:100%;min-height:0;flex:1;object-fit:contain;-webkit-touch-callout:none;user-select:none}
+#viewer [hidden]{display:none}
+.wrap{overflow-wrap:anywhere;white-space:pre-wrap;margin-bottom:10px}
+input,textarea,select{width:100%;background:var(--field);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:13px;margin-bottom:10px;font:inherit}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--red);border-color:transparent}
+label{display:block;font-size:13px;color:var(--muted);margin:0 4px 4px}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);color:var(--on);border:0;border-radius:30px;padding:10px 16px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+button:active{filter:brightness(.92)}
+.primary{background:var(--red);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+.chips button{flex:none}
+.chips .on{background:var(--red);color:#fff}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:12px;margin:0 6px 8px 0}
+.menu .card{display:flex;gap:14px;align-items:center}
+.menu .card span:nth-child(2){flex:1}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.empty .material-symbols-rounded{display:block;font-size:56px;color:var(--line);margin-bottom:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);display:flex;justify-content:space-around;padding:8px 4px 12px;box-shadow:0 -2px 12px #0002;border-radius:24px 24px 0 0}
+nav a{color:var(--muted);text-decoration:none;font-size:12px;text-align:center;flex:1}
+nav a .material-symbols-rounded{display:block;width:54px;margin:0 auto 2px;padding:5px 0;border-radius:20px;font-size:22px}
+nav a.on{color:var(--text);font-weight:700}
+nav a.on .material-symbols-rounded{background:var(--soft);color:var(--on)}
+#lock.calc{justify-content:flex-end;gap:10px;background:#111;color:#fff}
+.calc .screen{width:100%;max-width:360px;text-align:right;font-size:44px;overflow-wrap:anywhere;padding:10px;min-height:74px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:360px}
+.keys button{height:66px;font-size:24px;border-radius:33px;background:#2b2b2b;color:#fff;user-select:none;-webkit-touch-callout:none}
+.keys button.op{background:#444;color:#ffb74d}
+.keys button.eq{background:#f57c00}
+#toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#322;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;display:none;z-index:11;width:max-content;max-width:90%}
+#lock{position:fixed;inset:0;z-index:10;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center;overflow:auto}
+#lock .big{font-size:48px;color:var(--red)}
+.dots{font-size:28px;letter-spacing:8px;min-height:36px;color:var(--red)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:12px}
+.pad button{height:72px;font-size:24px;border-radius:50%;padding:0}
+.pattern{width:260px;height:260px;touch-action:none}
+.pattern circle{fill:var(--line)}
+.pattern circle.on{fill:var(--red)}
+.pattern polyline{fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Back"></button><h1 id="heading">Link Saver</h1><button id="theme" aria-label="Dark mode"></button></header>
+<main id="page"></main>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<div id="lock"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = "linkSaver.v1", CFG = "linkSaver.cfg", VAULT = "linkSaver.vault", TRIES = "linkSaver.tries";
+const DAY = 86400000;
+
+function load(k, fallback) {
+  try { return JSON.parse(localStorage.getItem(k)) || fallback; } catch (e) { return fallback; }
+}
+function cleanUrl(v) {
+  v = String(v || "").trim();
+  if (!v) return "";
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = "https://" + v;
+  try {
+    const u = new URL(v);
+    return /^https?:$/.test(u.protocol) && u.hostname.includes(".") ? u.href : "";
+  } catch (e) { return ""; }
+}
+const SHORT = /^(share\.google|search\.app|g\.co|goo\.gl|bit\.ly|tinyurl\.com|t\.co)$/i;
+const isGoogle = h => /(^|\.)google\.[a-z.]{2,6}$/i.test(h);
+const isShort = v => { try { const u = new URL(v); return SHORT.test(u.hostname) || (isGoogle(u.hostname) && u.pathname === "/share.google"); } catch (e) { return false; } };
+
+// Takes pasted text and returns the real page link
+function pageUrl(v) {
+  const found = String(v || "").match(/https?:\/\/[^\s"<>]+/i);
+  let url = cleanUrl(found ? found[0].replace(/[.,!]+$/, "") : v);
+  if (!url) return "";
+  let u = new URL(url);
+  if (isGoogle(u.hostname)) {
+    let inner = "";
+    if (u.pathname === "/url") inner = u.searchParams.get("url") || u.searchParams.get("q");
+    else if (u.pathname === "/imgres") inner = u.searchParams.get("imgrefurl");
+    else if (u.pathname.startsWith("/amp/s/")) inner = "https://" + u.pathname.slice(7) + u.search;
+    if (inner && /^https?:\/\//i.test(inner)) return pageUrl(inner);
+  }
+  if (/(^|\.)facebook\.com$/i.test(u.hostname)) {
+    const inner = u.pathname.startsWith("/login") ? u.searchParams.get("next") : u.pathname === "/l.php" ? u.searchParams.get("u") : "";
+    if (inner && /^https?:\/\//i.test(inner)) return pageUrl(inner);
+  }
+  const video = /(^|\.)(youtube\.com|youtu\.be|spotify\.com)$/i.test(u.hostname);
+  const junk = [...u.searchParams.keys()].filter(k => /^(utm_\w+|fbclid|gclid|igsh|igshid)$/i.test(k) || (video && k === "si"));
+  junk.forEach(k => u.searchParams.delete(k));
+  return junk.length ? u.href : url;
+}
+
+async function fetchInfo(u) {
+  const json = await (await fetch("https://api.microlink.io/?url=" + encodeURIComponent(u))).json();
+  if (json.status !== "success") throw new Error();
+  return json.data;
+}
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+function normalize(l) {
+  const url = pageUrl(l && l.url);
+  if (!url) return null;
+  return {
+    id: /^[\w-]+$/.test(l.id) ? String(l.id) : newId(), url,
+    title: String(l.title || ""), desc: String(l.desc || ""), image: /^data:image\/jpeg;base64,/.test(l.image) ? l.image : cleanUrl(l.image),
+    tags: Array.isArray(l.tags) ? l.tags.map(String) : [],
+    folder: String(l.folder || ""), fav: !!l.fav, later: !!l.later,
+    deleted: Number(l.deleted) || 0, opens: Number(l.opens) || 0,
+    date: String(l.date || new Date().toLocaleDateString())
+  };
+}
+
+let links = [];
+let cfg = Object.assign({ dark: false, sort: "new", folders: [], auto: true }, load(CFG, {}));
+let query = "", filter = "all", toastTimer;
+let vault = load(VAULT, null), key = null, locked = !!vault, writes = Promise.resolve(), hiddenAt = 0;
+
+const b64 = bytes => { let t = ""; new Uint8Array(bytes).forEach(b => t += String.fromCharCode(b)); return btoa(t); };
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+
+async function makeKey(secret, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function decrypt(k) {
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(vault.iv) }, k, unb64(vault.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+async function writeVault(k, type, salt, text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, new TextEncoder().encode(text));
+  const next = { type, salt, iv: b64(iv), data: b64(data) };
+  localStorage.setItem(VAULT, JSON.stringify(next));
+  localStorage.removeItem(KEY);
+  vault = next;
+}
+const snapshot = () => JSON.stringify({ links, folders: cfg.folders });
+
+function save() {
+  if (locked) return writes;
+  const useKey = key, text = snapshot(), plain = JSON.stringify(links);
+  const settings = JSON.stringify(Object.assign({}, cfg, { folders: useKey ? [] : cfg.folders }));
+  writes = writes.then(async () => {
+    localStorage.setItem(CFG, settings);
+    if (useKey) await writeVault(useKey, vault.type, vault.salt, text);
+    else localStorage.setItem(KEY, plain);
+  }).catch(() => toast("Could not save. Browser storage may be full or blocked."));
+  return writes;
+}
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.style.display = "none", 2500);
+}
+
+function el(tag, props, ...kids) {
+  const n = Object.assign(document.createElement(tag), props || {});
+  n.append(...kids.filter(k => k || k === 0));
+  return n;
+}
+const icon = (name, fill) => el("span", { className: "material-symbols-rounded" + (fill ? " fill" : ""), textContent: name, ariaHidden: "true" });
+const button = (name, text, fn, cls) => el("button", { type: "button", className: cls || "", onclick: fn }, icon(name), text);
+const empty = (name, text) => el("div", { className: "empty" }, icon(name), text);
+const host = l => new URL(l.url).hostname.replace(/^www\./, "");
+const SITES = [
+  ["YouTube", "smart_display", "youtube.com youtu.be"],
+  ["Instagram", "photo_camera", "instagram.com"],
+  ["Facebook", "thumb_up", "facebook.com fb.watch fb.com"],
+  ["WhatsApp", "chat", "whatsapp.com wa.me"],
+  ["Telegram", "send", "t.me telegram.me telegram.org"],
+  ["TikTok", "music_note", "tiktok.com"],
+  ["X (Twitter)", "tag", "x.com twitter.com"],
+  ["LinkedIn", "work", "linkedin.com lnkd.in"],
+  ["GitHub", "code", "github.com github.io"],
+  ["Google", "search", "google.com goo.gl"],
+  ["Shopping", "shopping_cart", "amazon.com amazon.in flipkart.com daraz.lk aliexpress.com ebay.com"]
+];
+function category(l) {
+  const h = host(l);
+  const site = SITES.find(x => x[2].split(" ").some(d => h === d || h.endsWith("." + d)));
+  if (site) return { name: site[0], icon: site[1] };
+  return { name: h, icon: "language" };
+}
+const active = () => links.filter(l => !l.deleted);
+const go = h => location.hash = h;
+const folders = () => [...new Set([...cfg.folders, ...links.map(l => l.folder)].filter(Boolean))].sort();
+
+function thumb(l) {
+  const box = el("div", { className: "thumb" }, icon(category(l).icon));
+  if (!l.image) return box;
+  const img = el("img", { className: "thumb", src: l.image, alt: "" });
+  img.onerror = () => img.replaceWith(box);
+  return img;
+}
+// Full screen photo. Long press shows the Copy button.
+const closePhoto = () => { const v = $("viewer"); if (v) v.remove(); };
+function copyPhoto(src) {
+  const png = new Promise((ok, fail) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const c = el("canvas", { width: img.naturalWidth, height: img.naturalHeight });
+      c.getContext("2d").drawImage(img, 0, 0);
+      c.toBlob(b => b ? ok(b) : fail(), "image/png");
+    };
+    img.onerror = fail;
+    img.src = src;
+  });
+  const sorry = () => toast("Could not copy this photo here. Take a screenshot instead.");
+  png.catch(() => {});
+  try { navigator.clipboard.write([new ClipboardItem({ "image/png": png })]).then(() => toast("Photo copied"), sorry); }
+  catch (e) { sorry(); }
+}
+function showPhoto(src) {
+  closePhoto();
+  const copy = button("content_copy", "Copy", e => { e.stopPropagation(); copyPhoto(src); copy.hidden = true; }, "primary");
+  copy.hidden = true;
+  const img = el("img", { src, alt: "" });
+  img.oncontextmenu = e => { e.preventDefault(); copy.hidden = false; };
+  const box = el("div", { id: "viewer" }, img, copy, button("close", "Close", closePhoto));
+  box.onclick = e => { if (e.target === box) closePhoto(); };
+  document.body.append(box);
+}
+function itemCard(l) {
+  const star = el("button", { type: "button", ariaLabel: "Favorite", onclick: e => { e.stopPropagation(); l.fav = !l.fav; save(); render(); } }, icon("favorite", l.fav));
+  return el("div", { className: "card item tap", onclick: () => go("view/" + l.id) },
+    thumb(l),
+    el("div", { className: "info" },
+      el("b", { textContent: l.title || host(l) }),
+      el("small", { textContent: category(l).name + " • " + l.date }),
+      el("small", { textContent: l.folder || l.tags.map(t => "#" + t).join(" ") })),
+    star);
+}
+function listOf(items, none) {
+  return items.length ? items.map(itemCard) : [empty("inbox", none)];
+}
+function sorted(items) {
+  const s = [...items];
+  if (cfg.sort === "old") s.reverse();
+  if (cfg.sort === "az") s.sort((a, b) => (a.title || host(a)).localeCompare(b.title || host(b)));
+  if (cfg.sort === "top") s.sort((a, b) => b.opens - a.opens);
+  return s;
+}
+
+function lockScreen(title, ...kids) {
+  const box = $("lock");
+  box.replaceChildren(icon("lock"), el("h2", { textContent: title }), ...kids);
+  box.firstChild.classList.add("big");
+  box.style.display = "flex";
+}
+const closeLock = () => { $("lock").className = ""; $("lock").style.display = "none"; $("lock").replaceChildren(); };
+
+function askSecret(type, title, done, extra) {
+  const msg = el("p", { className: "muted" });
+  if (type === "pattern") {
+    const NS = "http://www.w3.org/2000/svg";
+    const make = (tag, attrs) => { const n = document.createElementNS(NS, tag); for (const a in attrs) n.setAttribute(a, attrs[a]); return n; };
+    const svg = make("svg", { viewBox: "0 0 300 300", class: "pattern" });
+    const line = make("polyline", {});
+    svg.append(line);
+    const dots = [...Array(9)].map((_, i) => ({ x: 50 + (i % 3) * 100, y: 50 + Math.floor(i / 3) * 100 }));
+    const circles = dots.map(d => { const c = make("circle", { cx: d.x, cy: d.y, r: 14 }); svg.append(c); return c; });
+    let path = [], drawing = false;
+    const track = e => {
+      const r = svg.getBoundingClientRect();
+      const x = (e.clientX - r.left) * 300 / r.width, y = (e.clientY - r.top) * 300 / r.height;
+      const i = dots.findIndex(d => Math.hypot(d.x - x, d.y - y) < 34);
+      if (i >= 0 && !path.includes(i)) { path.push(i); circles[i].classList.add("on"); }
+      line.setAttribute("points", path.map(n => dots[n].x + "," + dots[n].y).concat(x + "," + y).join(" "));
+    };
+    const clear = () => { path = []; line.setAttribute("points", ""); circles.forEach(c => c.classList.remove("on")); };
+    svg.onpointerdown = e => { clear(); drawing = true; svg.setPointerCapture(e.pointerId); track(e); };
+    svg.onpointermove = e => { if (drawing) track(e); };
+    svg.onpointercancel = () => { drawing = false; clear(); };
+    svg.onpointerup = () => {
+      if (!drawing) return;
+      drawing = false;
+      const value = path.join("");
+      clear();
+      if (value.length < 4) return msg.textContent = "Connect at least 4 dots";
+      done(value, msg);
+    };
+    lockScreen(title, svg, msg, ...(extra || []));
+  } else {
+    const size = type === "pin6" ? 6 : 4;
+    let value = "", busy = false;
+    const dots = el("div", { className: "dots" });
+    const show = () => dots.textContent = "●".repeat(value.length) + "○".repeat(size - value.length);
+    const press = async k => {
+      if (busy) return;
+      if (k === "⌫") value = value.slice(0, -1);
+      else if (value.length < size) value += k;
+      show();
+      if (value.length === size) {
+        busy = true;
+        await done(value, msg);
+        value = ""; busy = false; show();
+      }
+    };
+    const pad = el("div", { className: "pad" }, ...["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"]
+      .map(k => k ? el("button", { type: "button", textContent: k, onclick: () => press(k) }) : el("span")));
+    show();
+    lockScreen(title, dots, msg, pad, ...(extra || []));
+  }
+}
+
+async function checkSecret(value, msg) {
+  const tries = load(TRIES, { n: 0, until: 0 });
+  const wait = Math.ceil((tries.until - Date.now()) / 1000);
+  if (wait > 0) { msg.textContent = "Too many attempts. Wait " + wait + " seconds."; return null; }
+  msg.textContent = "Checking...";
+  try {
+    const k = await makeKey(value, unb64(vault.salt));
+    const data = await decrypt(k);
+    localStorage.removeItem(TRIES);
+    return { k, data };
+  } catch (e) {
+    tries.n++;
+    if (tries.n % 5 === 0) tries.until = Date.now() + 30000;
+    localStorage.setItem(TRIES, JSON.stringify(tries));
+    msg.textContent = tries.n % 5 === 0 ? "Too many attempts. Wait 30 seconds." : "Wrong. Try again.";
+    return null;
+  }
+}
+
+function eraseAll() {
+  if (!confirm("Erase ALL links and the lock? This cannot be undone.")) return;
+  [KEY, CFG, VAULT, TRIES, PASS].forEach(k => localStorage.removeItem(k));
+  location.hash = "";
+  location.reload();
+}
+
+// ===== Calculator front screen =====
+const PASS = "linkSaver.pass"; // used only when the browser cannot encrypt
+const hasLock = () => !!vault || !!localStorage.getItem(PASS);
+
+function solve(text) {
+  const t = text.match(/\d+\.?\d*|\.\d+|[+\-×÷%]/g) || [];
+  let i = 0;
+  const num = () => {
+    if (t[i] === "-") { i++; return -num(); }
+    let n = parseFloat(t[i++]);
+    while (t[i] === "%") { i++; n /= 100; }
+    return n;
+  };
+  const term = () => { let n = num(); while (t[i] === "×" || t[i] === "÷") n = t[i++] === "×" ? n * num() : n / num(); return n; };
+  let n = term();
+  while (t[i] === "+" || t[i] === "-") n = t[i++] === "+" ? n + term() : n - term();
+  return Number.isFinite(n) ? String(Number(n.toPrecision(12))) : "Error";
+}
+
+async function setPassword(code) {
+  await writes;
+  if (window.crypto && crypto.subtle) {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const k = await makeKey(code, salt);
+    await writeVault(k, "calc", b64(salt), snapshot());
+    key = k;
+    localStorage.removeItem(PASS);
+  } else localStorage.setItem(PASS, code);
+  save();
+}
+
+function showCalc(setting, canCancel) {
+  let text = "", done = false, first = "", busy = false;
+  const note = el("p", { className: "muted", textContent: setting ? "New password: type 4 or more digits, then =" : "" });
+  const out = el("div", { className: "screen", textContent: "0" });
+  const show = v => out.textContent = v || "0";
+
+  async function equals() {
+    const code = text;
+    if (setting) {
+      if (!/^\d{4,}$/.test(code)) return note.textContent = "Use 4 or more digits only";
+      text = ""; show("");
+      if (!first) { first = code; return note.textContent = "Type it again, then ="; }
+      if (first !== code) { first = ""; return note.textContent = "Not the same. Start again."; }
+      busy = true; note.textContent = "Saving...";
+      try { await setPassword(code); closeLock(); toast("Password saved"); render(); }
+      catch (e) { note.textContent = "Could not save the password"; }
+      busy = false; return;
+    }
+    if (/^\d{4,}$/.test(code)) {
+      busy = true;
+      if (vault) {
+        try {
+          const k = await makeKey(code, unb64(vault.salt));
+          const data = await decrypt(k);
+          key = k; busy = false;
+          return open_(data.links, data.folders);
+        } catch (e) {}
+      } else if (code === localStorage.getItem(PASS)) { busy = false; return open_(load(KEY, []), cfg.folders); }
+      busy = false;
+    }
+    if (code) { text = solve(code); done = true; show(text); }
+  }
+
+  function press(k) {
+    if (busy) return;
+    if (k === "=") return equals();
+    if (k === "AC") text = "";
+    else if (k === "⌫") text = done ? "" : text.slice(0, -1);
+    else {
+      if ((done && /[\d.]/.test(k)) || text === "Error") text = "";
+      if (/[+×÷\-]/.test(k)) {
+        if (!text && k !== "-") return;
+        text = text.replace(/[+×÷\-]$/, "");
+      }
+      text += k;
+    }
+    done = false; show(text);
+  }
+
+  const pad = el("div", { className: "keys" }, ...["AC", "⌫", "%", "÷", "7", "8", "9", "×", "4", "5", "6", "-", "1", "2", "3", "+", "00", "0", ".", "="]
+    .map(k => el("button", { type: "button", textContent: k, className: k === "=" ? "eq" : /\d|\./.test(k) ? "" : "op", onclick: () => press(k) })));
+  const keys = [...pad.children];
+  // Long press AC: forgot password. Long press =: old pattern lock.
+  keys[0].oncontextmenu = e => { e.preventDefault(); if (!setting) eraseAll(); };
+  keys[keys.length - 1].oncontextmenu = e => {
+    e.preventDefault();
+    if (setting || !vault || vault.type !== "pattern") return;
+    $("lock").className = "";
+    askSecret("pattern", "Draw your pattern", async (value, msg) => {
+      const ok = await checkSecret(value, msg);
+      if (ok) { key = ok.k; open_(ok.data.links, ok.data.folders); }
+    }, [button("close", "Cancel", () => showCalc(false))]);
+  };
+
+  const box = $("lock");
+  box.className = "calc";
+  box.replaceChildren(note, out, pad);
+  if (canCancel) box.prepend(button("close", "Cancel", closeLock));
+  box.style.display = "flex";
+}
+
+function lockNow() {
+  if (!hasLock()) return;
+  closePhoto();
+  locked = true; key = null; links = []; if (vault) cfg.folders = []; query = "";
+  $("page").replaceChildren();
+  location.hash = "";
+  showCalc(false);
+}
+
+function open_(list, folderList) {
+  links = (list || []).map(normalize).filter(Boolean).filter(l => !l.deleted || Date.now() - l.deleted < 30 * DAY);
+  cfg.folders = folderList || [];
+  locked = false;
+  closeLock(); save(); render();
+}
+
+const cancel = () => button("close", "Cancel", closeLock);
+
+function verifyThen(next) {
+  if (!vault) return next();
+  askSecret(vault.type, "Confirm current lock", async (value, msg) => {
+    if (await checkSecret(value, msg)) next();
+  }, [cancel()]);
+}
+
+function createLock(type) {
+  if (!window.crypto || !crypto.subtle) return toast("This browser cannot encrypt here. Open the file in Chrome.");
+  const pattern = type === "pattern";
+  askSecret(type, pattern ? "Draw a new pattern" : "Create a new PIN", first => {
+    askSecret(type, pattern ? "Draw it again" : "Enter it again", async (second, msg) => {
+      if (first !== second) { msg.textContent = "Does not match. Try again."; return; }
+      msg.textContent = "Saving...";
+      try {
+        await writes;
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const k = await makeKey(second, salt);
+        await writeVault(k, type, b64(salt), snapshot());
+        key = k;
+        localStorage.removeItem(TRIES);
+        save(); closeLock(); toast("Lock turned on"); render();
+      } catch (e) { msg.textContent = "Could not save the lock."; }
+    }, [cancel()]);
+  }, [cancel()]);
+}
+
+async function removeLock() {
+  await writes;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(links));
+    localStorage.removeItem(VAULT);
+    vault = null; key = null;
+    save(); closeLock(); toast("Lock turned off"); render();
+  } catch (e) { toast("Could not turn off the lock"); }
+}
+
+const menuRow = (ic, text, fn) => el("div", { className: "card tap", onclick: fn }, icon(ic), el("span", { textContent: text }), icon("chevron_right"));
+
+const pages = {
+  home(p) {
+    const a = active();
+    const tile = (ic, label, n, to) => el("div", { className: "card tap", onclick: () => go(to) }, icon(ic), el("b", { textContent: n }), el("small", { textContent: label }));
+    p.append(el("div", { className: "grid" },
+      tile("link", "All links", a.length, "links"),
+      tile("favorite", "Favorites", a.filter(l => l.fav).length, "favorites"),
+      tile("schedule", "Read later", a.filter(l => l.later).length, "later"),
+      tile("folder", "Folders", folders().length, "folders"),
+      tile("category", "Categories", new Set(a.map(l => category(l).name)).size, "categories")),
+      el("h2", { textContent: "Recently added" }),
+      ...listOf(a.slice(0, 5), "No links yet. Tap Add to save your first one."));
+  },
+
+  links(p) {
+    const results = el("div");
+    const draw = () => {
+      const q = query.toLowerCase();
+      const items = active().filter(l =>
+        (filter === "all" || (filter === "fav" ? l.fav : l.later)) &&
+        [l.title, l.desc, l.url, l.folder, category(l).name, l.tags.join(" ")].join(" ").toLowerCase().includes(q));
+      results.replaceChildren(...listOf(sorted(items), "No matching links"));
+    };
+    const search = el("input", { placeholder: "Search title, tag, folder...", value: query, oninput: e => { query = e.target.value; draw(); } });
+    const chips = el("div", { className: "chips" }, ...[["all", "apps", "All"], ["fav", "favorite", "Favorites"], ["later", "schedule", "Read later"]]
+      .map(([k, ic, t]) => button(ic, t, () => { filter = k; render(); }, filter === k ? "on" : "")));
+    const sort = el("select", { ariaLabel: "Sort", onchange: e => { cfg.sort = e.target.value; save(); draw(); } },
+      ...[["new", "Newest first"], ["old", "Oldest first"], ["az", "Title A to Z"], ["top", "Most opened"]]
+        .map(([v, t]) => el("option", { value: v, textContent: t, selected: cfg.sort === v })));
+    p.append(search, chips, sort, results);
+    draw();
+  },
+
+  favorites(p) { p.append(...listOf(active().filter(l => l.fav), "No favorites yet")); },
+  later(p) { p.append(...listOf(active().filter(l => l.later), "Your reading list is empty")); },
+
+  add(p, id) {
+    const old = links.find(l => l.id === id);
+    let image = old ? old.image : "", job = 0;
+    const field = (label, node) => [el("label", { textContent: label }), node];
+    const url = el("input", { placeholder: "Paste your link here", value: old ? old.url : "", autocomplete: "off" });
+    const title = el("input", { value: old ? old.title : "" });
+    const desc = el("textarea", { rows: 4, value: old ? old.desc : "" });
+    const tags = el("input", { placeholder: "video, study", value: old ? old.tags.join(", ") : "" });
+    const folder = el("input", { placeholder: "Choose or type a new folder", value: old ? old.folder : "" });
+    folder.setAttribute("list", "folderList");
+    const later = el("select", null, el("option", { value: "", textContent: "No" }), el("option", { value: "1", textContent: "Yes" }));
+    later.value = old && old.later ? "1" : "";
+    const status = el("p", { className: "muted wrap" });
+
+    // Fixes the link in the box; fills the details too when wanted
+    async function details(fill) {
+      let u = pageUrl(url.value);
+      if (!u) { status.textContent = "Enter a valid link"; return ""; }
+      url.value = u;
+      const short = isShort(u);
+      if (!short && !fill) return u;
+      const mine = ++job;
+      status.textContent = short ? "Finding the real link..." : "Getting details...";
+      try {
+        const data = await fetchInfo(u);
+        if (mine !== job || !status.isConnected) return "";
+        if (short) {
+          const real = pageUrl(data.url);
+          if (!real || isShort(real) || new URL(real).pathname + new URL(real).search === "/" || /\/login/.test(real) || /\/sorry\/|consent\.google/.test(real)) throw new Error();
+          u = url.value = real;
+        }
+        if (fill || cfg.auto) {
+          title.value = data.title || "";
+          desc.value = data.description || "";
+          if (!image.startsWith("data:")) image = cleanUrl(data.image && data.image.url);
+        }
+        status.textContent = short ? "Real link found" : "Details added";
+        return u;
+      } catch (e) {
+        if (mine !== job) return "";
+        status.textContent = short ? "Could not find the real link. Open it in Chrome, then copy the address bar link." : "Could not get details automatically. Please type them in.";
+        return u;
+      }
+    }
+    url.oninput = () => { job++; if (!image.startsWith("data:")) image = ""; status.textContent = ""; };
+    url.onpaste = () => setTimeout(() => details(cfg.auto), 50);
+
+    const photo = el("input", { type: "file", accept: "image/*" });
+    photo.onchange = () => {
+      const file = photo.files[0];
+      if (!file) return;
+      const src = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 900 / Math.max(img.width, img.height));
+        const c = el("canvas", { width: Math.round(img.width * k), height: Math.round(img.height * k) });
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        image = c.toDataURL("image/jpeg", 0.85);
+        URL.revokeObjectURL(src);
+        status.textContent = "Photo added. Tap " + (old ? "Update" : "Save") + ".";
+      };
+      img.onerror = () => status.textContent = "Could not read that photo";
+      img.src = src;
+    };
+
+    const form = el("form", { className: "card" },
+      ...field("Link", url), el("div", { className: "row" }, button("auto_awesome", "Get details", () => details(true))), status,
+      ...field("My own photo (optional)", photo), ...field("Title", title), ...field("Details / notes", desc), ...field("Tags (comma separated)", tags),
+      ...field("Folder", folder), el("datalist", { id: "folderList" }, ...folders().map(f => el("option", { value: f }))),
+      ...field("Read later", later),
+      el("button", { className: "primary" }, icon("save"), old ? "Update" : "Save"));
+    let saving = false;
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (saving) return;
+      saving = true;
+      const u = await details(false);
+      saving = false;
+      if (!u || !form.isConnected) return;
+      const twin = links.find(l => l.url === u && l.id !== (old && old.id));
+      if (twin) return status.textContent = twin.deleted ? "This link is in the Trash. Restore it from there." : "This link is already saved";
+      const item = normalize(Object.assign({}, old, {
+        url: u, image, title: title.value.trim(), desc: desc.value.trim(),
+        tags: tags.value.split(",").map(t => t.trim()).filter(Boolean),
+        folder: folder.value.trim(), later: !!later.value
+      }));
+      if (old) links[links.indexOf(old)] = item; else links.unshift(item);
+      save(); toast("Saved");
+      location.replace("#view/" + item.id);
+    };
+    p.append(form);
+  },
+
+  view(p, id) {
+    const l = links.find(x => x.id === id && !x.deleted);
+    if (!l) return p.append(empty("link_off", "Link not found"));
+    const card = el("div", { className: "card" });
+    // Photo first; if there is none (or it fails to load), show a thumbnail
+    const tile = el("div", { className: "tile" }, icon(category(l).icon), el("b", { textContent: category(l).name }));
+    if (l.image) {
+      const img = el("img", { className: "cover", src: l.image, alt: "" });
+      img.onerror = () => img.replaceWith(tile);
+      img.onclick = () => showPhoto(l.image);
+      card.append(img);
+    } else card.append(tile);
+    card.append(
+      el("h2", { textContent: l.title || host(l) }),
+      el("p", { className: "muted wrap", textContent: host(l) + " • " + l.date + " • opened " + l.opens + " times" }),
+      el("p", { className: "wrap", textContent: l.desc || "No notes" }),
+      el("p", { className: "muted wrap", textContent: l.url }),
+      el("div", null, el("span", { className: "tag", textContent: "Category: " + category(l).name }), l.folder && el("span", { className: "tag", textContent: "Folder: " + l.folder }), ...l.tags.map(t => el("span", { className: "tag", textContent: "#" + t }))));
+    const copy = async () => {
+      try { await navigator.clipboard.writeText(l.url); toast("Link copied"); }
+      catch (e) { prompt("Copy this link:", l.url); }
+    };
+    const fix = async () => {
+      toast("Finding the real link...");
+      try {
+        const data = await fetchInfo(l.url);
+        const real = pageUrl(data.url);
+        if (!real || isShort(real) || new URL(real).pathname + new URL(real).search === "/" || /\/login|\/sorry\/|consent\.google/.test(real)) throw new Error();
+        l.url = real; l.image = cleanUrl(data.image && data.image.url) || l.image; save(); toast("Real link saved"); render();
+      } catch (e) { toast("Not found. Tap Open, copy the address bar link, then Edit and paste it."); }
+    };
+    p.append(card, el("div", { className: "row" },
+      isShort(l.url) && button("link", "Find real link", fix, "primary"),
+      button("open_in_new", "Open", () => { l.opens++; save(); window.open(l.url, "_blank", "noopener,noreferrer"); render(); }, "primary"),
+      button("content_copy", "Copy", copy),
+      button("share", "Share", () => navigator.share ? navigator.share({ title: l.title, url: l.url }).catch(() => {}) : copy()),
+      button("favorite", l.fav ? "Unfavorite" : "Favorite", () => { l.fav = !l.fav; save(); render(); }),
+      button("schedule", l.later ? "Mark as read" : "Read later", () => { l.later = !l.later; save(); render(); }),
+      button("edit", "Edit", () => go("add/" + l.id)),
+      button("delete", "Delete", () => { l.deleted = Date.now(); save(); toast("Moved to Trash"); history.back(); })));
+  },
+
+  categories(p) {
+    const groups = new Map();
+    active().forEach(l => {
+      const c = category(l);
+      const g = groups.get(c.name) || { icon: c.icon, n: 0 };
+      g.n++; groups.set(c.name, g);
+    });
+    if (!groups.size) return p.append(empty("category", "No categories yet. Save a link and it is sorted automatically."));
+    p.append(el("div", { className: "menu" }, ...[...groups].sort((a, b) => a[0].localeCompare(b[0])).map(([name, g]) =>
+      el("div", { className: "card tap", onclick: () => go("category/" + encodeURIComponent(name)) },
+        icon(g.icon), el("span", { textContent: name }), el("small", { textContent: g.n + (g.n === 1 ? " link" : " links") })))));
+  },
+
+  category(p, name) {
+    p.append(...listOf(active().filter(l => category(l).name === name), "No links in this category"));
+  },
+
+  folders(p) {
+    const name = el("input", { placeholder: "New folder name" });
+    const form = el("form", { className: "card" }, name, el("button", { className: "primary" }, icon("create_new_folder"), "Create folder"));
+    form.onsubmit = e => {
+      e.preventDefault();
+      const v = name.value.trim();
+      if (!v) return;
+      if (!folders().includes(v)) cfg.folders.push(v);
+      save(); render();
+    };
+    p.append(form, el("div", { className: "menu" }, ...folders().map(f =>
+      el("div", { className: "card tap", onclick: () => go("folder/" + encodeURIComponent(f)) },
+        icon("folder", true), el("span", { textContent: f }), el("small", { textContent: active().filter(l => l.folder === f).length + " links" })))));
+    if (!folders().length) p.append(empty("folder_open", "No folders yet"));
+  },
+
+  folder(p, f) {
+    p.append(...listOf(active().filter(l => l.folder === f), "This folder is empty"),
+      button("folder_delete", "Delete folder", () => {
+        if (!confirm("Delete this folder? The links inside are kept.")) return;
+        cfg.folders = cfg.folders.filter(x => x !== f);
+        links.forEach(l => { if (l.folder === f) l.folder = ""; });
+        save(); history.back();
+      }));
+  },
+
+  stats(p) {
+    const a = active();
+    const top = (title, values) => {
+      const count = new Map();
+      values.forEach(v => count.set(v, (count.get(v) || 0) + 1));
+      const rows = [...count].sort((x, y) => y[1] - x[1]).slice(0, 5);
+      p.append(el("h2", { textContent: title }), el("div", { className: "card" },
+        ...(rows.length ? rows.map(([k, n]) => el("p", { className: "wrap", textContent: k + " — " + n })) : [el("p", { className: "muted", textContent: "Nothing yet" })])));
+    };
+    p.append(el("div", { className: "card", textContent: a.length + " links saved, opened " + a.reduce((n, l) => n + l.opens, 0) + " times" }));
+    top("Top websites", a.map(host));
+    top("Top tags", a.flatMap(l => l.tags));
+  },
+
+  trash(p) {
+    const items = links.filter(l => l.deleted);
+    p.append(el("p", { className: "muted wrap", textContent: "Links here are removed after 30 days, the next time you open the app." }));
+    if (!items.length) return p.append(empty("delete", "Trash is empty"));
+    p.append(...items.map(l => el("div", { className: "card" },
+      el("p", { className: "wrap", textContent: l.title || l.url }),
+      el("div", { className: "row" },
+        button("restore_from_trash", "Restore", () => { l.deleted = 0; save(); render(); }),
+        button("delete_forever", "Delete forever", () => { if (confirm("Delete forever?")) { links = links.filter(x => x !== l); save(); render(); } })))));
+  },
+
+  settings(p) {
+    p.append(el("div", { className: "menu" },
+      menuRow("lock", "Calculator password", () => go("security")),
+      menuRow("shield", "Privacy", () => go("privacy")),
+      menuRow("bar_chart", "Statistics", () => go("stats")),
+      menuRow("delete", "Trash", () => go("trash")),
+      menuRow("dark_mode", "Dark mode on / off", toggleTheme)));
+  },
+
+  security(p) {
+    p.append(el("p", { className: "muted wrap", textContent: "The app opens as a calculator. Type your password and press = to open. If you forget it, your links cannot be recovered. Long press AC to erase everything and start again." }),
+      el("div", { className: "menu" },
+        menuRow("password", "Change calculator password", () => showCalc(true, true)),
+        menuRow("lock", "Lock now", lockNow)));
+  },
+
+  privacy(p) {
+    const info = (title, text) => el("div", { className: "card" }, el("b", { textContent: title }), el("p", { className: "muted wrap", textContent: text }));
+    p.append(
+      info("Where your data is saved", "Links, notes and folders are saved only in this browser's storage. The app creates no files on your phone and has no account or server of its own."),
+      info("App lock", "When the lock is on, your links and folders are encrypted with your PIN or pattern. A short PIN can still be guessed by someone who copies the browser data."),
+      info("What goes online", "'Get details' sends the link to microlink.io. Short links such as share.google are also sent there to find the real link. Preview images load from their websites, and icons load from Google Fonts. Opening or sharing a link sends it to that website or app."),
+      info("Keep in mind", "Clearing browser data, using private mode or uninstalling the browser removes your links. There is no backup."),
+      el("div", { className: "row" },
+        button(cfg.auto ? "toggle_on" : "toggle_off", "Auto details on paste: " + (cfg.auto ? "On" : "Off"), () => { cfg.auto = !cfg.auto; save(); render(); }),
+        button("delete_forever", "Erase all data", eraseAll)));
+  }
+};
+
+const titles = { home: "Link Saver", links: "My Links", add: "Add Link", view: "Link Details", folders: "Folders", folder: "Folder", categories: "Categories", category: "Category", favorites: "Favorites", later: "Read Later", stats: "Statistics", trash: "Trash", settings: "Settings", security: "Calculator Password", privacy: "Privacy" };
+
+function route() {
+  const [name, ...rest] = location.hash.slice(1).split("/");
+  let arg = "";
+  try { arg = decodeURIComponent(rest.join("/")); } catch (e) {}
+  return pages.hasOwnProperty(name) ? [name, arg] : ["home", ""];
+}
+function render() {
+  if (locked) return;
+  const [name, arg] = route();
+  document.body.classList.toggle("dark", cfg.dark);
+  $("heading").textContent = name === "folder" || name === "category" ? arg : name === "add" && arg ? "Edit Link" : titles[name];
+  $("back").style.display = name === "home" ? "none" : "";
+  $("back").replaceChildren(icon("arrow_back"));
+  $("theme").replaceChildren(icon(cfg.dark ? "light_mode" : "dark_mode"));
+  $("nav").replaceChildren(...[["home", "home", "Home"], ["links", "link", "Links"], ["add", "add_circle", "Add"], ["categories", "category", "Categories"], ["settings", "settings", "Settings"]]
+    .map(([to, ic, t]) => el("a", { href: "#" + to, className: name === to ? "on" : "" }, icon(ic, name === to), t)));
+  $("page").replaceChildren();
+  pages[name]($("page"), arg);
+}
+
+function toggleTheme() {
+  cfg.dark = !cfg.dark; save();
+  if (route()[0] === "add") document.body.classList.toggle("dark", cfg.dark);
+  else render();
+}
+$("back").onclick = () => history.length > 1 ? history.back() : go("home");
+$("theme").onclick = toggleTheme;
+window.onhashchange = () => { closePhoto(); render(); scrollTo(0, 0); };
+
+window.addEventListener("storage", e => { if (e.key === KEY || e.key === VAULT) location.reload(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (hasLock() && !locked && Date.now() - hiddenAt > 60000) lockNow();
+});
+
+document.body.classList.toggle("dark", cfg.dark);
+if (hasLock()) { locked = true; showCalc(false); }
+else { open_(load(KEY, []), cfg.folders); showCalc(true); }
+</script>
+</body>
+</html>
